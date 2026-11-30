@@ -177,6 +177,9 @@ filters into separate parts would have an obfuscating effect.
 :ref:`ProfileVerticalSmoothing <ProfileVerticalSmoothing>`
   Compute a smoothed version of the input data using local polynomial regression.
 
+:ref:`PropagateOneValuePerRecord <PropagateOneValuePerRecord>`
+  Propagate an entry of each record to all other entries in that record.
+
 :ref:`RadarScanEdgeFlag <RadarScanEdgeFlag>`
   Clean the edges of radar scans using a variety of techniques.
 
@@ -288,6 +291,7 @@ filters into separate parts would have an obfuscating effect.
    ProfileAverageObsPressure
    ProfileLevelCount
    ProfileVerticalSmoothing
+   PropagateOneValuePerRecord
    RadarScanEdgeFlag
    RecordNumberToObsSpace
    ROobserrInflation
