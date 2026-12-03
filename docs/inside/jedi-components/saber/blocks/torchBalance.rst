@@ -129,7 +129,7 @@ The block is configured under ``saber outer blocks`` with
    * - ``surface emulators``
      - Yes*
      - List of surface TorchScript model configurations (see below).
-       *At least one of ``surface emulators`` or ``vertical emulators`` must be provided.
+       \*At least one of ``surface emulators`` or ``vertical emulators`` must be provided.
    * - ``vertical emulators``
      - No
      - List of vertical TorchScript model configurations (see below)
