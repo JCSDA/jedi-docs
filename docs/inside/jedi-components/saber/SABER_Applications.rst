@@ -17,3 +17,9 @@ states or perturbations. It then processes/filters the transformed increments,
 
    applications/ErrorCovarianceToolbox.rst
    applications/ProcessPerts.rst
+
+Both applications can read an ensemble (of states or of perturbations), using the yaml keys
+:code:`ensemble`, :code:`ensemble pert`, :code:`ensemble base` and :code:`ensemble pairs`, or
+:code:`ensemble pert on other geometry`. These keys, and how the members are listed, are described
+in :ref:`Reading the ensemble <SABER_reading_ensembles>` in the introduction to the SABER error
+covariance model.
