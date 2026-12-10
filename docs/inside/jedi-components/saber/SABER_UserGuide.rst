@@ -111,7 +111,6 @@ variables are (ideally) zero. Mathematically the expanded :math:`\mathbf{L}` wil
 
 .. math::
 
-   \begin{align}
    \mathbf{L} = \left( \begin{array}{ccc|cc}
    \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & 0 & 0 & 0 & 0 \\
    0 & \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & 0 & 0 & 0 \\
@@ -128,7 +127,6 @@ variables are (ideally) zero. Mathematically the expanded :math:`\mathbf{L}` wil
    0 & 0 & 0 & \mathbf{L}_2 & 0 \\
    0 & 0 & 0 & 0 & \mathbf{L}_2
    \end{array} \right)
-   \end{align}
 
 For a specific example, consider the application of :math:`\delta \mathbf{x} = \mathbf{B} \delta \overline{\mathbf{x}}`
 in a :ref:`ECTB-dirac` where, :math:`\delta \overline{\mathbf{x}}` is all zeros EXCEPT for a single value of one in the variable :math:`\mathbf{x}_{4,2}`:
@@ -179,7 +177,6 @@ Mathematically, the :math:`\mathbf{L}` operator takes the form:
 
 .. math::
 
-   \begin{align}
    \mathbf{L} = \left( \begin{array}{ccc|cc}
    \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & 0 & 0 \\
    \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & 0 & 0 \\
@@ -196,7 +193,6 @@ Mathematically, the :math:`\mathbf{L}` operator takes the form:
    0 & 0 & 0 & \mathbf{L}_2 & \mathbf{L}_2 \\
    0 & 0 & 0 & \mathbf{L}_2 & \mathbf{L}_2 \\
    \end{array} \right)
-   \end{align}
 
 In this case, the same dirac input vector :math:`\delta \overline{\mathbf{x}}` with a single value of one in variable
 :math:`\mathbf{x}_{4,2}` will produce an increment :math:`\delta \mathbf{x}` of the form:
@@ -230,7 +226,6 @@ indices :math:`m` and :math:`n` represent variables), is the same as for the ``d
 
 .. math::
 
-   \begin{align}
    \mathbf{L} & = \left( \begin{array}{ccc|cc}
    w^{1}_{1,1}\mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & w^{1}_{1,2}\mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & w^{1}_{1,3}\mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & 0 & 0 \\
    w^{1}_{2,1}\mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & w^{1}_{2,2}\mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & w^{1}_{2,3}\mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & 0 & 0 \\
@@ -247,7 +242,6 @@ indices :math:`m` and :math:`n` represent variables), is the same as for the ``d
    0 & 0 & 0 & w^{2}_{4,4}\mathbf{L}_2 & w^{2}_{4,5}\mathbf{L}_2 \\
    0 & 0 & 0 & w^{2}_{5,4}\mathbf{L}_2 & w^{2}_{5,5}\mathbf{L}_2 \\
    \end{array} \right)
-   \end{align}
 
 The increment :math:`\delta \mathbf{x}` produced from the same dirac :math:`\delta \overline{\mathbf{x}}` with a one
 in the :math:`\mathbf{x}_{4,2}` vector will have the same form as :eq:`eq-duplicated-dx`. The only difference will be
@@ -265,7 +259,6 @@ Mathematically, the :math:`\mathbf{L}` operator with the ``crossed`` option take
 
 .. math::
 
-   \begin{align}
    \mathbf{L} & = \left( \begin{array}{ccc|cc}
    \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_2^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_2^\mathrm{T} \\
    \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_2^\mathrm{T} & \mathbf{U}_1 \mathbf{U}_2^\mathrm{T} \\
@@ -282,7 +275,6 @@ Mathematically, the :math:`\mathbf{L}` operator with the ``crossed`` option take
    \mathbf{U}_2 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_2 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_2 \mathbf{U}_1^\mathrm{T} & \mathbf{L}_2 & \mathbf{L}_2 \\
    \mathbf{U}_2 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_2 \mathbf{U}_1^\mathrm{T} & \mathbf{U}_2 \mathbf{U}_1^\mathrm{T} & \mathbf{L}_2 & \mathbf{L}_2 \\
    \end{array} \right)
-   \end{align}
 
 In the case, the same dirac test we've been considering in the examples above will result in an
 increment :math:`\delta \mathbf{x}` where all values could be non-zero:
