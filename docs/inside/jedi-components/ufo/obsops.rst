@@ -1791,6 +1791,78 @@ Examples of yaml:
         tolerance TL: 1.0e-14
         tolerance AD: 1.0e-13
 
+GNSS RO differential phase (polarimetric RO, based on ROPP 2D)
+--------------------------------------------------------------
+
+Description:
+^^^^^^^^^^^^
+
+The JEDI UFO interface of the Eumetsat ROPP package that implements
+a two-dimensional observation operator for calculating the Global
+Navigation Satellite System (GNSS) Radio Occultation (RO) differential
+phase delays. These are the differences between the horizontally and
+vertically polarised signals received at a satellite, and give a
+measurement of the hydrometeor content along the ray.
+
+
+Configuration options (ObsOperator):
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* :code:`use_compress`: Whether to use the compressibility of air in the refractivity calculation. Integer, default 0. The value
+  1 is converted to true, all other values are false.
+
+* :code:`n_horiz`: the horizontal points the operator integrates along the 2d plane. Default is 31. Has to be a odd number.
+
+* :code:`top_2d`: the highest height to apply the 2d operator. Default is 20 km.
+
+* :code:`dtheta`: Angular separation between horizontal points used to compose the 2D plane. Default 6.2784406E-03
+  (equivalent to approximately 40km separation between points).
+
+* :code:`spline_interp`: Flag to indicate if spline interpolation should be used, default false.
+
+* :code:`i_spline`: Number of sub-divisions of the vertical levels for spline interpolation. Integer, default 2.
+
+* :code:`produce_hydro`: Flag to indicate if diagnostic fields for hydrometeor contributions to the differential
+  phase should be produced. Default false.
+
+
+Configuration options (ObsSpace):
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* :code:`obsgrouping`: applying sequenceNumber as group_variable can get RO profiles in ufo. Otherwise RO data would be treated as single observations.
+
+Configuration options (ObsFilter):
+
+* :code:`Domain Check`: a generic filter used to control the maximum height one wants to assimilate RO observation. Default value is 50 km.
+
+* :code:`Background Check`: can only use the generic one (see the filter documents).
+
+Examples of yaml:
+^^^^^^^^^^^^^^^^^
+
+.. code-block:: yaml
+
+  observations:
+  - obs operator:
+      name: GnssroDiffPhaseROPP2D
+      obs options:
+        n_horiz: 3
+        dtheta: 6.2784406E-03  # Equivalent to res_2d of 40.0 km
+        top_2d: 62.0
+        spline_interp: true
+        i_spline: 2
+        produce_hydro: true
+    obs space:
+      name: GnssroDiffPhase
+      obsdatain:
+        engine:
+          type: H5File
+          obsfile: Data/ufo/testinput_tier_1/gnssro_obs_2018052306_pro.nc4
+        obsgrouping:
+          group variables:
+          - sequenceNumber
+      simulated variables: [diffPhase]
+
 Ground Based GNSS observation operator (Met Office)
 ---------------------------------------------------
 
