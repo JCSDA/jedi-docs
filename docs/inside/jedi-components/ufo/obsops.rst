@@ -785,8 +785,8 @@ The CRTM operator has some required geovals (see varin_default in ufo/operators/
 * :code:`linear obs operator.nullify jacobian params` [optional] : list of variables and channels for which the Jacobian will be set to zero in the K-Matrix multiplication. This option is only available when :code:`linear obs operator` is specified.
 * :code:`nullify jacobian params.variable` [Required] : name of the increment variable for which the Jacobian will be set to zero in the K-Matrix multiplication.
 * :code:`nullify jacobian params.channels` [Required] : list of channels of the variable for which the Jacobian will be set to zero in the K-Matrix multiplication. Must be a valid channel number for the variable. A string of comma-separated integers and/or ranges of integers, e.g., "1-5,7,9-12"
-* :code:`do fov average` [optional, default false] : average the surface GeoVaLs (surface type fractions, skin temperatures, vegetation, soil, land type and snow depth) over the sensor's field of view instead of taking them at the observation location. The field of view is an ellipse computed with GSI's :code:`calc_fov` code from :code:`Sensor_ID`, :code:`MetaData/sensorScanPosition` and :code:`MetaData/sensorAzimuthAngle`, and samples are weighted by the antenna power. Within 2 degrees of the poles, a single sample at the observation location is used.
-* :code:`fov sample points per semimajor axis` [optional, default 4] : resolution of the lat-lon grid of samples within the field-of-view ellipse.
+* :code:`do fov average` [optional, default false] : average surface fields over the sensor's field of view. See :ref:`obsops_crtm_fov` below.
+* :code:`fov sample points per semimajor axis` [optional, default 4] : resolution :math:`n` of the sampling grid. The field of view is sampled on a :math:`(2n-1) \times (2n-1)` lat-lon grid centered on the observation location; points inside the field-of-view ellipse are kept and weighted by the antenna power. Must be between 2 and 9 inclusive; the cost grows roughly as :math:`n^2`.
 * :code:`reduced geovals output` [optional] : write the GeoVaLs passed to CRTM (after any field-of-view averaging) to a file, e.g. :code:`reduced geovals output: {filename: geovals_out.nc4}`.
 * :code:`UseQCFlagsToSkipHofX` [optional, default false] : skip the CRTM calculation for locations where all channels have already been rejected by QC. If used, **must** set :code:`UseQCFlagsToSkipHofX` at the :code:`obs operator` level; it applies to the forward, TL and AD calculations.
 
@@ -812,7 +812,6 @@ The CRTM operator has some required geovals (see varin_default in ufo/operators/
 * :code:`obs options.IRVISsnowCoeff` [optional] : options: [NPOESS (D)]
 * :code:`obs options.IRVISiceCoeff` [optional] : options: [NPOESS (D)]
 * :code:`obs options.MWwaterCoeff` [optional] : options: [FASTEM6 (D), FASTEM5, FASTEM4]
-
 * :code:`obs options.InspectProfileNumber` [optional] : print the CRTM atmosphere, surface and geometry input for this profile, for debugging.
 * :code:`obs options.ReconstructedRadianceCorrection` [optional, default false] : apply the reconstructed radiance correction (e.g. for IASI principal component observations), using the C matrix read from :code:`obs options.CMatrixPath`.
 
@@ -833,6 +832,33 @@ Geometry for GMI
 ^^^^^^^^^^^^^^^^
 
 For :code:`gmi_gpm`, channels 1-9 **must** be listed before channels 10-13 in :code:`channels`, otherwise the operator aborts. Channels 10-13 use the angles in :code:`MetaData/sensorZenithAngle1`, :code:`solarZenithAngle1`, :code:`sensorAzimuthAngle1`, :code:`solarAzimuthAngle1` and :code:`sensorViewAngle1`. Any of these missing from the observation file is replaced by the channel 1-9 angle, with a warning printed once per run.
+
+.. _obsops_crtm_fov:
+
+Field-of-view averaging of surface fields
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+With :code:`do fov average: true`, the CRTM operator averages surface fields, such as the surface-type area fractions, skin temperatures and soil and vegetation types, over the sensor's field of view instead of taking them at the observation location.
+Upper-air fields are still taken at the observation location. This matters most near coastlines and ice edges, where the surface type changes within the footprint.
+
+The observation file must contain :code:`MetaData/sensorScanPosition` and :code:`MetaData/sensorAzimuthAngle`, and the sensor and platform given by :code:`obs options.Sensor_ID` (for example :code:`amsua_n19`) must be supported.
+For the supported sensors and how the sampling works, see :ref:`newobsop_fov`.
+
+
+Example:
+
+.. code-block:: yaml
+
+  obs operator:
+    name: CRTM
+    Absorbers: [H2O, O3]
+    Clouds: [Water, Ice]
+    do fov average: true
+    fov sample points per semimajor axis: 4
+    obs options:
+      Sensor_ID: amsua_n19
+      EndianType: little_endian
+      CoefficientPath: Data/
 
 Examples of valid yaml:
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -928,6 +954,8 @@ Examples of valid yaml:
                 name: GeoVaLs/water_area_fraction
               maxvalue: 0.99
             value: 1 # Will zero clouds by default
+
+
 
 RTTOV
 -----------------------------------------

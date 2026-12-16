@@ -96,3 +96,27 @@ The interpolation results, i.e., model field profiles, are stored in a :code:`Ge
 Apart from observation operators, GeoVaLs are also consumed by some observation filters and bias predictors. However, the latter expect the number of model variable profiles stored in a GeoVaL to match the number of observation locations. To allow such filters and bias predictors to be applied to observations handled by operators using model fields interpolated along multiple paths per observation location, the distinction between *sampled* and *reduced* GeoVaLs has been introduced. *Sampled* GeoVaLs are profiles produced by direct interpolation of a model field along an arbitrary set of paths sampling the observation locations, whereas *reduced* GeoVaLs are obtained by reducing each set of profiles associated with a single location to a single profile, typically by weighted averaging. This work is performed by the :code:`ObsOperator::computeReducedVars()` method, which needs to be overridden by observation operators that (a) require some model variables to be interpolated along multiple paths per observation location and (b) must work together with observation filters or bias predictors requiring access to the reduced representation of the GeoVaLs corresponding to these model variables.
 
 A single :code:`ufo::GeoVaLs` object can store GeoVaLs in both the sampled and reduced formats. Clients reading or writing GeoVaLs can specify the format of interest through the :code:`format` parameter of member functions such as :code:`getProfile()` and :code:`putProfile()`. The default value of that parameter is context-dependent: it is set to *sampled* most of the time, in particular when the OOPS framework invokes the :code:`ObsOperator::simulateObs()` method, but it is switched to *reduced* when the framework invokes observation filters or bias predictors.
+
+.. _newobsop_fov:
+
+Averaging over a satellite field of view
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Operators for satellite sensors with a large field of view can use the helper library in :code:`ufo/src/ufo/fov`, which provides the :code:`locations()` and :code:`computeReducedVars()` steps described above.
+The CRTM operator uses it (see :ref:`obsops_crtm_fov`) and can serve as an example.
+
+- **Sampling**, for :code:`locations()`: given the sensor, platform and each observation's location, scan position and sensor azimuth angle, the library returns sample locations within each field of view, their antenna-power weights, and the range of samples belonging to each observation. The weights are not stored in the GeoVaLs, so the operator must keep them for the reduction step.
+
+- **Reduction**, for :code:`computeReducedVars()`: the library reduces each observation's samples to one value either by a weighted average, optionally masked per sample, or by taking the integer category with the largest total weight.
+
+**Supported sensors**
+
+* cross-track scanners: :code:`amsua`, :code:`mhs`, :code:`atms`, :code:`cris`, :code:`cris-fsr`, :code:`iasi`
+
+* conical scanners: :code:`ssmis` (platform :code:`f17` only)
+
+Every sensor needs a platform with a known satellite height, and :code:`amsua` and :code:`mhs` also need antenna coefficients.
+To support another sensor or platform, add a case for it to :code:`set_gsi_interface_quantities` in :code:`ufo_fov_mod.f90` with the appropriate antenna and geometry tables.
+
+.. note::
+   The copied GSI modules are not thread-safe, so sampling holds a global mutex. Within 2 degrees of either pole, sampling returns a single sample at the observation location.
