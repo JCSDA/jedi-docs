@@ -188,14 +188,25 @@ BUMP blocks
    BUMP: Background error on an Unstructured Mesh Package<blocks/BUMP>
 
 
-Spectral blocks
----------------
+Spectral blocks (Global)
+------------------------
 
 .. toctree::
    :maxdepth: 2
    :titlesonly:
 
    SPECTRALB: spectral covariance/correlation<blocks/SPECTRALB>
+
+
+Bi-Fourier spectral blocks (Regional)
+-------------------------------------
+
+.. toctree::
+   :maxdepth: 2
+   :titlesonly:
+
+   BiPeriodization<blocks/biperiodization>
+   BiFourier<blocks/bifourier>
 
 
 Diffusion blocks
