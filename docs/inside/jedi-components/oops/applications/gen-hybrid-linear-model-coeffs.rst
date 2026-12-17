@@ -53,6 +53,7 @@ The application can be configured using the following options:
     - :code:`time window`: subconfiguration for the :code:`TimeWindow` over which coefficients are applied (i.e. the assimilation window)
     - :code:`calculator`: subconfiguration for the :code:`HtlmCalculator` class which calculates the coefficients using the ensemble of nonlinear model differences and ensemble of simple linear models:
 
+      - :code:`global normalization` (optional, default :code:`true`): boolean to decide whether RMS-by-variable-by-level normalization (for conditioning matrices before SVD) is done globally (default) or per PE.
       - :code:`ignore variables at and above levels` (optional): List of level indices, one for each update variable (in the same order as the update variables). Each variable is removed from the regression at levels with index :math:`k \geq` the index provided if model levels are bottom-up, or :math:`k \leq` if top-down. Each level index provided must fall within range [:code:`halfInfluenceSize`, :code:`nLevels - halfInfluenceSize - 1`] inclusive, or a negative number if no cutoff is desired for the variable.
       - :code:`regularization` (optional): subconfiguration for the Tikhonov regularization/ridge regression applied during the calculation; this is to relax the H-TLM towards its underlying simple linear model in particular regions of the model space (see Section 4b of Payne (2021)); this part of the code is currently undergoing changes and documentation will be provided when those are complete
 
