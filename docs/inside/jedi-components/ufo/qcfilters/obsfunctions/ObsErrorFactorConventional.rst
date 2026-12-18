@@ -38,6 +38,11 @@ All pressures are in Pa. For each observation at pressure :math:`p_o`:
 
    so an isolated observation gets 1 and closely spaced observations get values greater than 1.
 
+   The total spacing :math:`\Delta p_{above} + \Delta p_{below}` is floored at :math:`10^{-3}` Pa,
+   so the factor stays finite when the neighbours above and below are at the same pressure as the
+   observation. The largest possible factor is then :math:`\sqrt{2000\,w}`, which depends on the
+   window (about 1,400 for :math:`w = 1000` Pa), and such an observation gets negligible weight.
+
 Only observations selected by :code:`test QCflag` and :code:`test QCthreshold` are used, both as
 the observation being inflated and as neighbours.
 
