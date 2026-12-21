@@ -518,10 +518,23 @@ To view the ecflow GUI:
   ecflow_ui &
 
 When opening the ecflow GUI flow for the first time you will need to add your
-server to the GUI. In the GUI click on “Servers” and then “Manage servers”.
-A new window will appear. Click on “Add server”. Here you need to add the Name,
-Host, and Port of your server. For “Host” and “Port” please refer to the last
-section of output from the previous step.
+server to the GUI. 
+
+In the GUI click on “Servers” and then “Manage servers”.
+A new window will appear. Click on “Add server” (see figures below).
+You need to add the Name, Host, and Port of your server. For “Host” and “Port” please refer
+to the last section of output (printed to the terminal) from the previous step.
+
+.. list-table::
+   :widths: 50 50
+
+   * - .. image:: figures/ecflowServer1.png
+          :width: 100%
+          :alt: Starting the ecFlow UI, with and without the server already listed
+     - .. image:: figures/ecflowServer2.png
+          :width: 100%
+          :alt: Adding a server via Servers, Manage servers, Add server (Name, Host, Port)
+
 
 To stop the ecflow server:
 

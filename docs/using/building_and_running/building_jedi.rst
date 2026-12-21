@@ -1,11 +1,17 @@
 .. _build-jedi:
 
 Building and compiling JEDI
-=============================
+===========================
 
-As described in detail :ref:`cmake_devtools`, the procedure for building and compiling JEDI rests heavily on the software tools :code:`CMake` and :code:`ecbuild`, which make your life much easier.  A typical workflow proceeds in the following steps, which are described in more detail in the sections that follow:
+As described in detail :ref:`cmake_devtools`, the procedure for building and compiling JEDI rests heavily on the software tools :code:`CMake` and :code:`ecbuild`, which make your life much easier. The build process also requires
+a spack-stack installation. Instructions for installing the spack-stack on an non-supported HPC system and loading
+a pre-installed spack-stack environment see the spack-stack github wiki page: https://github.com/JCSDA/spack-stack/wiki
 
-0. Configure System: set git settings and load spack-stack environment (if not previously set)
+**The following instructions assume you have the spack-stack installed on your system**
+
+A typical workflow proceeds in the following steps, which are described in more detail in the sections that follow:
+
+0. Configure System: set git settings (if not previously set) and load spack-stack environment
 1. Clone the desired JEDI :ref:`bundle <bundle>`
    This includes the creation and activation of a python3 virtual environment (venv) based on the spack-stack python installation.
 2. Optionally edit the :code:`CMakeLists.txt` file in the bundle to choose the code branches you want to work with
@@ -29,14 +35,14 @@ In terms of the actual commands you would enter, these steps will look something
 
 In this document, we describe Steps 0 through 4, including the various options you have available to you at each step.  For a description of Step 5, see our page on :ref:`jedi-testing`.
 
-You will probably only need to do Steps 0 and 1 once.  However, if you are a developer who is making changes to one or more JEDI repositories, you will likely find it useful to execute Steps 2 through 5 multiple times, with progressively increasing frequency.  For example, if you are working with a single repository, you may only need to do Step 2 once in order to tell ecbuild to compile your local branch.  And, you'll only need to run :code:`ecbuild` (Step 3) occasionally, when you make changes that affect the directory tree or compilation (for example, adding a file that was not there previously or substantially altering the dependencies).  By comparison, you will likely execute Steps 4 and 5 frequently as you proceed to make changes and test them.
+You will probably only need to do Steps 0 and 1 once per system (however, you will have to load the spack-stack environment as a prerequisite step everytime; some people include the loading in their ``.bachrc`` file so it gets loaded automatically).  However, if you are a developer who is making changes to one or more JEDI repositories, you will likely find it useful to execute Steps 2 through 5 multiple times, with progressively increasing frequency.  For example, if you are working with a single repository, you may only need to do Step 2 once in order to tell ecbuild to compile your local branch.  And, you'll only need to run :code:`ecbuild` (Step 3) occasionally, when you make changes that affect the directory tree or compilation (for example, adding a file that was not there previously or substantially altering the dependencies).  By comparison, you will likely execute Steps 4 and 5 frequently as you proceed to make changes and test them.
 
 .. _git-config:
 
 Step 0: System Configuration
 ----------------------------
 
-Before jumping into building JEDI, there are a few system settings to configure. First, load the spack environment on your system (see :ref:`top-modules`). Supported HPC platforms have a year's worth of the latest spack-stack releases pre-built and installed. If you will be using a publicly released version of JEDI, make sure to use the corresponding spack-stack version (see the table below):
+Before jumping into building JEDI, there are a few system settings to configure. First, **load the spack environment on your system** (see :ref:`top-modules`). Supported HPC platforms have a year's worth of the latest spack-stack releases pre-built and installed. If you will be using a publicly released version of JEDI, make sure to use the corresponding spack-stack version (see the table below):
 
 .. _spack_stack_jedi_release_table:
 
