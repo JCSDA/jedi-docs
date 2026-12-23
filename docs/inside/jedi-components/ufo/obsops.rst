@@ -814,6 +814,7 @@ The CRTM operator has some required geovals (see varin_default in ufo/operators/
 * :code:`obs options.MWwaterCoeff` [optional] : options: [FASTEM6 (D), FASTEM5, FASTEM4]
 * :code:`obs options.InspectProfileNumber` [optional] : print the CRTM atmosphere, surface and geometry input for this profile, for debugging.
 * :code:`obs options.ReconstructedRadianceCorrection` [optional, default false] : apply the reconstructed radiance correction (e.g. for IASI principal component observations), using the C matrix read from :code:`obs options.CMatrixPath`.
+* :code:`obs options.ProfilesPerBatch` [optional] : number of profiles in each CRTM call; must be at least 1. If omitted, the batch size is set from a memory estimate. See `Profile batches`_ below.
 
 Shared coefficient loads
 ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -827,6 +828,18 @@ Operators share a load only if all their coefficient options above match: the pa
 CRTM can hold only one load at a time. If operators with separate loads take turns, each turn reads a whole load again, which can be slower than not sharing at all. A warning is printed once per run when this can happen. To avoid it, set :code:`ShareCoefficients: false` for the operators whose options differ from the rest.
 
 A shared load can hold at most 100 sensors, which is CRTM's limit.
+
+Profile batches
+^^^^^^^^^^^^^^^
+
+The CRTM output structures are allocated per channel and per profile: the forward output, and for the K-matrix the atmosphere, surface and radiance Jacobians, where each atmosphere Jacobian holds the full layer profile of every absorber, cloud and aerosol.
+If all profiles of an MPI task were passed to CRTM in one call, this memory would grow with profiles × channels × layers, e.g. about 10 GB per task for 25,000 AMSU-A observations or 1,000 IASI observations.
+
+The radiance and AOD operators therefore call CRTM for one batch of profiles at a time. The per-channel structures are allocated for one batch and reused for every batch, and the results of each batch are copied into H(x), the diagnostics and the Jacobians before the next batch. The results do not depend on the batch size.
+
+By default the batch size is set from an estimate of the size of these structures, against a budget of 256 MB per operator call. If all profiles fit, there is a single batch. Set :code:`obs options.ProfilesPerBatch` to use a fixed batch size instead (the last batch holds the remaining profiles), e.g. to lower the memory further or to test the batching with small data.
+
+There is always a single batch with :code:`ReconstructedRadianceCorrection`, since the C matrix is read on every call. The extinction coefficient profile operator (:code:`ExtCoeffProfCRTM`) is not batched and ignores :code:`ProfilesPerBatch`.
 
 Geometry for GMI
 ^^^^^^^^^^^^^^^^
