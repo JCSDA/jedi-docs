@@ -3094,6 +3094,181 @@ Vertical integration with boundary interpolation at two end points from the YAML
       interpolate boundaries: true
       scaling factor: 1.0e-04
 
+.. _obsops_rttovcpp:
+
+RTTOVCPP
+---------
+
+Description:
+^^^^^^^^^^^^
+
+Interface to the RTTOV (v14) radiative transfer model through the RTTOV C++ wrapper (:code:`rttov::RttovSafe`),
+for simulating satellite radiance (brightness temperature) observations. This operator is selected with
+:code:`name: RTTOVCPP` and is separate from the Fortran-based :code:`RTTOV` operator described above.
+The two operators have different configuration options and are not interchangeable.
+
+Main capabilities:
+
+* Clear-sky brightness temperature simulation, with tangent-linear and adjoint operators (Jacobians with
+  respect to air temperature and water vapor).
+* All-sky microwave simulation that includes hydrometeors (cloud liquid water, cloud ice, rain, snow,
+  graupel) and cloud fraction, enabled with :code:`use hydrometeors: true`. The tangent-linear and adjoint
+  operators then also include the Jacobians with respect to the hydrometeors.
+* Optional observation diagnostics, such as surface emissivity, clear-sky brightness temperature, layer
+  transmittances and Jacobians.
+
+.. note::
+
+   Most RTTOV options are fixed in the interface and are not configurable from YAML. In particular:
+
+   * RTTOV computes the surface emissivity (no emissivity atlas).
+   * The MW sea surface emissivity model is FASTEM-6. A salinity of 35 is used, and foam fraction is disabled.
+   * The RTTOV surface type is derived from the model: :code:`landmask` = 1 gives land, :code:`landmask` = 0
+     gives sea, and :code:`seaice_fraction` >= 0.5 gives sea-ice.
+   * CO2 and other trace gases are not passed to RTTOV, so the reference profiles in the coefficient file are used.
+   * Only ASCII coefficient files with the :code:`.dat` extension are read.
+
+Inputs:
+^^^^^^^
+
+The RTTOVCPP observation operator requires the following GeoVaLs as input (vertical profiles ordered top to bottom):
+
+* :code:`air_pressure_levels` [Pa] (half-level pressure)
+* :code:`air_temperature` [K]
+* :code:`water_vapor_mixing_ratio_wrt_moist_air` [kg/kg]
+* :code:`air_pressure_at_surface` [Pa]
+* :code:`air_temperature_at_2m` [K]
+* :code:`water_vapor_mixing_ratio_wrt_moist_air_at_2m` [kg/kg]
+* :code:`eastward_wind_at_10m` [m/s]
+* :code:`northward_wind_at_10m` [m/s]
+* :code:`skin_temperature_at_surface` [K]
+* :code:`seaice_fraction` [1]
+* :code:`landmask` [1: land, 0: water]
+* :code:`geopotential_height_at_surface` [m] (used as surface elevation)
+
+Optional inputs for all-sky simulation (requested only when :code:`use hydrometeors: true` and listed in
+:code:`hydrometeor variables`):
+
+* :code:`mixing_ratio_of_cloud_liquid_water` [kg/kg]
+* :code:`mixing_ratio_of_cloud_ice` [kg/kg]
+* :code:`mixing_ratio_of_rain` [kg/kg]
+* :code:`mixing_ratio_of_snow` [kg/kg]
+* :code:`mixing_ratio_of_graupel` [kg/kg]
+* :code:`cloud_area_fraction_in_atmosphere_layer` [1] (values are bounded to [0, 1])
+
+Hydrometeors are passed to RTTOV as mass mixing ratios.
+
+The following are required from the ObsSpace:
+
+* :code:`MetaData/latitude` [degrees]
+* :code:`MetaData/longitude` [degrees]
+* :code:`MetaData/dateTime`
+* :code:`MetaData/sensorZenithAngle` [degrees]
+* :code:`MetaData/sensorAzimuthAngle` [degrees]
+* :code:`MetaData/solarZenithAngle` [degrees]
+* :code:`MetaData/solarAzimuthAngle` [degrees]
+
+Outputs:
+^^^^^^^^
+
+The interface returns brightness temperatures for the channels requested with the :code:`obs space.channels`
+YAML configuration key (e.g. :code:`/HofX/brightnessTemperature`).
+
+For each profile, the interface checks the brightness temperatures and the Jacobians (temperature, water vapor
+and, for all-sky, hydrometeors). If any of these values is NaN, or a water vapor Jacobian has an absolute value
+larger than 2.0e5, the profile is skipped. A skipped profile gets a missing value for all channels in H(x) and is
+excluded from the tangent-linear and adjoint calculations.
+
+The interface can also return the following observation diagnostics through the
+:code:`obs diagnostics.variables` YAML configuration key. Each diagnostic is stored per channel, with the
+channel number appended to the name (e.g. :code:`surface_emissivity_7`). A diagnostic is filled only if it
+is requested.
+
+* :code:`surface_emissivity`
+* :code:`brightness_temperature_assuming_clear_sky`
+* :code:`brightness_temperature_jacobian_surface_emissivity`
+* :code:`brightness_temperature_jacobian_skin_temperature_at_surface`
+* :code:`transmittances_of_atmosphere_layer` (3D)
+* :code:`brightness_temperature_jacobian_air_temperature` (3D)
+* :code:`brightness_temperature_jacobian_water_vapor_mixing_ratio_wrt_dry_air` (3D)
+* :code:`brightness_temperature_jacobian_<hydrometeor>_wrt_dry_air` (3D, only with
+  :code:`use hydrometeors: true`), where :code:`<hydrometeor>` is one of the hydrometeor mixing ratios
+  listed in :code:`hydrometeor variables`
+
+Linear operator (TL/AD):
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+The linear observation operator is also registered as :code:`RTTOVCPP`. It uses the RTTOV K (Jacobian)
+model, and its active (increment) variables are:
+
+* :code:`air_temperature`
+* :code:`water_vapor_mixing_ratio_wrt_moist_air`
+* With :code:`use hydrometeors: true`, the hydrometeor mixing ratios listed in :code:`hydrometeor variables`:
+  :code:`mixing_ratio_of_cloud_liquid_water`, :code:`mixing_ratio_of_cloud_ice`,
+  :code:`mixing_ratio_of_rain`, :code:`mixing_ratio_of_snow` and :code:`mixing_ratio_of_graupel` [kg/kg]
+
+.. note::
+
+   :code:`cloud_area_fraction_in_atmosphere_layer` is used only as an RTTOV input in the trajectory
+   (H(x) and the Jacobians). It is not an active variable of the linear operator, even if it is listed in
+   :code:`hydrometeor variables`.
+
+Configuration options:
+^^^^^^^^^^^^^^^^^^^^^^
+
+The options are given directly under :code:`obs operator` (there is no :code:`obs options` section):
+
+* :code:`name` (string, required): Must be set to :code:`RTTOVCPP`.
+
+* :code:`CoefPath` (string, required): Path to the directory that contains the RTTOV coefficient files.
+  A trailing :code:`/` is added if it is missing (e.g. :code:`Data` and :code:`Data/` are equivalent).
+
+* :code:`SensorID` (string, required): Sensor identifier used to build the coefficient file names:
+
+  * Optical depth coefficients: :code:`${CoefPath}/rtcoef_${SensorID}.dat`
+    (e.g. :code:`SensorID: noaa_19_amsua_o3` gives :code:`rtcoef_noaa_19_amsua_o3.dat`).
+  * Hydrometeor optical property table (only when :code:`use hydrometeors: true`):
+    :code:`${CoefPath}/rttov_hydrotable_${SensorID}.dat`.
+
+* :code:`use hydrometeors` (boolean, optional, default :code:`false`): Enable all-sky simulation. When
+  :code:`true`, the RTTOV hydrometeor option is turned on, the hydrotable file is loaded, and the variables
+  listed in :code:`hydrometeor variables` are requested from the GeoVaLs.
+
+* :code:`hydrometeor variables` (string list, optional, default :code:`[]`): Used only when
+  :code:`use hydrometeors: true`. Hydrometeor and cloud fraction GeoVaLs to pass to RTTOV. Recognized names are:
+  :code:`mixing_ratio_of_cloud_liquid_water`, :code:`mixing_ratio_of_cloud_ice`, :code:`mixing_ratio_of_rain`,
+  :code:`mixing_ratio_of_snow`, :code:`mixing_ratio_of_graupel` and :code:`cloud_area_fraction_in_atmosphere_layer`.
+  Recognized species that are not listed are set to zero. A common choice is cloud liquid water and cloud ice
+  with cloud fraction.
+
+Examples of yaml:
+^^^^^^^^^^^^^^^^^
+
+Clear-sky:
+
+.. code-block:: yaml
+
+  obs operator:
+    name: RTTOVCPP
+    CoefPath: Data/
+    SensorID: noaa_19_amsua_o3
+    use hydrometeors: false  # default
+
+All-sky:
+
+.. code-block:: yaml
+
+  obs operator:
+    name: RTTOVCPP
+    CoefPath: Data/
+    SensorID: noaa_19_amsua_o3
+    use hydrometeors: true
+    hydrometeor variables: [mixing_ratio_of_cloud_liquid_water,
+                            mixing_ratio_of_cloud_ice,
+                            mixing_ratio_of_rain,
+                            mixing_ratio_of_snow,
+                            mixing_ratio_of_graupel,
+                            cloud_area_fraction_in_atmosphere_layer]
 
 ..
    Link to the marine ufo
